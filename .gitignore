@@ -1,0 +1,8 @@
+myflask/
+__pycache__/
+*.py[cod]
+.env
+ANN.zip
+.DS_Store
+.venv/
+venv/
