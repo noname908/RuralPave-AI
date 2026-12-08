@@ -6,7 +6,7 @@ from flask import Flask, jsonify, request, send_from_directory
 from flask_cors import CORS
 
 BASE_DIR = os.path.dirname(os.path.abspath(__file__))
-UI_DIR = os.path.join(BASE_DIR, "UI")
+UI_DIR = os.path.join(BASE_DIR, "docs")
 MODELS_DIR = os.path.join(BASE_DIR, "models")
 
 app = Flask(__name__, static_folder=UI_DIR, static_url_path="")

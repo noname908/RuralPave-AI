@@ -1,6 +1,8 @@
 # Pavement condition prediction
 
-Web tool that estimates Pavement Condition Index (PCI), International Roughness Index (IRI), and remaining service life from pavement age and traffic. The page is in `UI/`. Predictions are served by `server.py` using the saved models in `models/`.
+Web tool that estimates Pavement Condition Index (PCI), International Roughness Index (IRI), and remaining service life from pavement age and traffic. The page is in `docs/`. Predictions run in the browser from the model files in `docs/models/`. The original trained models remain in `models/`.
+
+The public site is GitHub Pages: https://mobiusss3.github.io/RuralPave-AI/
 
 ## Run locally
 
@@ -14,6 +16,10 @@ python server.py
 ```
 
 Open http://127.0.0.1:8000/
+
+## GitHub Pages
+
+In the repository, open Settings → Pages. Under Build and deployment, choose Deploy from a branch. Set the branch to `main` and the folder to `/docs`, then save. The site address above becomes active after about a minute.
 
 ## Citation
 

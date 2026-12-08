@@ -1,3 +1,37 @@
+function predictBooster(model, features) {
+  let total = model.base_score;
+  for (let t = 0; t < model.trees.length; t++) {
+    const tree = model.trees[t];
+    let node = 0;
+    while (tree.left[node] !== -1) {
+      const value = features[tree.index[node]];
+      if (value === undefined || value === null || Number.isNaN(value)) {
+        node = tree.missing_left[node] ? tree.left[node] : tree.right[node];
+      } else if (value < tree.cond[node]) {
+        node = tree.left[node];
+      } else {
+        node = tree.right[node];
+      }
+    }
+    total += tree.leaf[node];
+  }
+  return total;
+}
+
+const loadedModels = {};
+
+function loadModel(url) {
+  if (!loadedModels[url]) {
+    loadedModels[url] = fetch(url).then(function (response) {
+      if (!response.ok) {
+        throw new Error("Could not load " + url);
+      }
+      return response.json();
+    });
+  }
+  return loadedModels[url];
+}
+
 $(document).ready(function () {
   
   $(document).ready(function () {
@@ -158,24 +192,27 @@ $(document).ready(function () {
 
       console.log("payload", payload)
 
-      // localStorage.clear();
-      
-            $.ajax({ 
-                url: '/', 
-                type: 'POST', 
-                contentType: 'application/json',
-                data: JSON.stringify(payload), 
-                success: function(response) { 
-                    console.log("response returned", response)
-                    pci = response.split('_')[0]
-                    iri = response.split('_')[1]
-                    document.getElementById("prediction_label_pci").textContent = String(Number(pci).toFixed(2)) + ""; 
-                    document.getElementById("prediction_label_iri").textContent = String(Number(iri).toFixed(2)) + " in./mile"; 
-                    document.getElementById("prediction_label_rsl").textContent = String((Number(pci)/95*16).toFixed(2)) + " year(s)"; 
-                }, 
-                error: function(error) { 
-                    console.log("some error", error); 
-            }
-        });
+      const modelId = document.getElementById("MODEL").value;
+      if (modelId !== "1" && modelId !== "2") {
+        document.getElementById("prediction_label_pci").textContent = "Select a model";
+        document.getElementById("prediction_label_iri").textContent = "";
+        document.getElementById("prediction_label_rsl").textContent = "";
+        return;
+      }
+
+      const features = modelId === "1" ? [payload[3]] : payload.slice(3);
+      Promise.all([
+        loadModel("models/Model" + modelId + "_PCI.json"),
+        loadModel("models/Model" + modelId + "_IRI.json")
+      ]).then(function (models) {
+        const pci = predictBooster(models[0], features);
+        const iri = predictBooster(models[1], features);
+        document.getElementById("prediction_label_pci").textContent = String(Number(pci).toFixed(2)) + "";
+        document.getElementById("prediction_label_iri").textContent = String(Number(iri).toFixed(2)) + " in./mile";
+        document.getElementById("prediction_label_rsl").textContent = String((Number(pci) / 95 * 16).toFixed(2)) + " year(s)";
+      }).catch(function (error) {
+        console.log("some error", error);
+        document.getElementById("prediction_label_pci").textContent = "Prediction failed";
+      });
     });
 });
